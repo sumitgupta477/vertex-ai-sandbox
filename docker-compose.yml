@@ -1,0 +1,96 @@
+# Vertex AI sandbox: LibreChat (chat UI) + Flowise (agent/RAG builder)
+# Both talk to Claude and Gemini through Vertex AI in YOUR GCP project.
+#
+#   LibreChat  -> http://localhost:3080
+#   Flowise    -> http://localhost:3001
+#
+# Secrets live in .env and secrets/sa.json. Neither is committed (see .gitignore).
+
+services:
+  # ---------------------------------------------------------------- LibreChat
+  librechat:
+    image: registry.librechat.ai/librechat-ai/librechat-dev:latest
+    container_name: librechat
+    ports:
+      - "3080:3080"
+    depends_on:
+      - mongodb
+      - meilisearch
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3080
+      - MONGO_URI=mongodb://mongodb:27017/LibreChat
+      - MEILI_HOST=http://meilisearch:7700
+      # Vertex AI service account key, mounted read-only below
+      - GOOGLE_SERVICE_KEY_FILE=/app/secrets/sa.json
+      # Uncomment behind a TLS-inspecting proxy (Zscaler etc.): trust the corporate root CA
+      # - NODE_EXTRA_CA_CERTS=/app/secrets/corp-root-ca.pem
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro
+      - ./secrets/sa.json:/app/secrets/sa.json:ro
+      # - ./secrets/corp-root-ca.pem:/app/secrets/corp-root-ca.pem:ro
+      - librechat-uploads:/app/uploads
+      - librechat-logs:/app/logs
+
+  mongodb:
+    image: docker.io/library/mongo:8.0.20
+    container_name: librechat-mongodb
+    restart: unless-stopped
+    command: mongod --noauth   # only reachable inside the compose network
+    volumes:
+      - mongo-data:/data/db
+
+  meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.35.1
+    container_name: librechat-meilisearch
+    restart: unless-stopped
+    environment:
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+    volumes:
+      - meili-data:/meili_data
+
+  # ------------------------------------------------------------------ Flowise
+  flowise:
+    image: docker.io/flowiseai/flowise:latest
+    container_name: flowise
+    ports:
+      - "3001:3000"
+    depends_on:
+      - pgvector
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      # The ChatGoogleVertexAI and VertexAI Embeddings nodes fall back to
+      # Application Default Credentials, which read this file.
+      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/sa.json
+      # - NODE_EXTRA_CA_CERTS=/secrets/corp-root-ca.pem
+    volumes:
+      - ./secrets/sa.json:/secrets/sa.json:ro
+      # - ./secrets/corp-root-ca.pem:/secrets/corp-root-ca.pem:ro
+      - flowise-data:/root/.flowise
+
+  # -------------------------------------------- Vector store (Flowise + LangChain)
+  pgvector:
+    image: docker.io/pgvector/pgvector:0.8.0-pg15-trixie
+    container_name: pgvector
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost only, for the LangChain script
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=vectors
+      - POSTGRES_USER=sandbox
+      - POSTGRES_PASSWORD=${PGVECTOR_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  librechat-uploads:
+  librechat-logs:
+  mongo-data:
+  meili-data:
+  flowise-data:
+  pg-data:

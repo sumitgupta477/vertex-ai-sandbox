@@ -1,0 +1,5 @@
+langchain-google-vertexai>=3.3
+langchain-postgres>=0.0.19
+langchain-text-splitters>=1.2
+psycopg[binary]>=3.3
+anthropic[vertex]>=2.0

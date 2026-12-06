@@ -1,0 +1,5 @@
+project_id         = "my-ai-sandbox-project"
+billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+monthly_budget     = 25
+budget_currency    = "CAD"
+developer_emails   = ["you@example.com"]

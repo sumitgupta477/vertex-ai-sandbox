@@ -1,0 +1,10 @@
+{
+  "env": {
+    "CLAUDE_CODE_USE_VERTEX": "1",
+    "CLOUD_ML_REGION": "global",
+    "ANTHROPIC_VERTEX_PROJECT_ID": "my-ai-sandbox-project",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5",
+    "ANTHROPIC_MODEL": "claude-sonnet-5"
+  },
+  "gcpAuthRefresh": "gcloud auth application-default login"
+}

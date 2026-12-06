@@ -1,0 +1,26 @@
+# LibreChat config: Claude through Vertex AI.
+# Gemini (the "google" endpoint) is configured in .env with GOOGLE_LOC and GOOGLE_MODELS.
+# Docs: https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/anthropic_vertex
+version: 1.3.19
+
+cache: true
+
+endpoints:
+  anthropic:
+    streamRate: 20
+    # Chat titles use Sonnet: Haiku 4.5 may not be served on the global endpoint.
+    titleModel: "sonnet"
+    vertex:
+      # "global" serves the newest Claude models and has no regional price premium.
+      # Specific regions (us-east5, europe-west1) only serve older models.
+      region: "global"
+      serviceKeyFile: "/app/secrets/sa.json"
+      # projectId is read from the service account key.
+      models:
+        # Friendly name in the UI -> Vertex model ID.
+        # Check Model Garden for the IDs enabled in your project and edit these.
+        sonnet:
+          deploymentName: claude-sonnet-5
+        # Add more as your project gets access, for example:
+        # opus:
+        #   deploymentName: claude-opus-4-8
