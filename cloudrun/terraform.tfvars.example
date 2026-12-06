@@ -1,0 +1,5 @@
+project_id    = "my-ai-sandbox-project"
+region        = "us-central1"
+mongo_uri     = "mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/LibreChat"
+allowed_users = ["user:you@example.com"]
+enable_iap    = false # true only if the project belongs to a Workspace/Cloud Identity org

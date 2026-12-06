@@ -1,6 +1,6 @@
 # Vertex AI sandbox: LibreChat, Flowise, LangChain and Claude Code
 
-A small, self-hosted AI sandbox where every model call goes through **Vertex AI in your own GCP project**:
+A small, self-hosted AI sandbox where every model call goes through **Vertex AI in your own GCP project**. Run it on your laptop with Docker, or host it on **Cloud Run** with the Terraform in `cloudrun/`.
 
 - **LibreChat**: chat UI for Claude and Gemini
 - **Flowise**: drag-and-drop builder for RAG and agent flows
@@ -86,6 +86,7 @@ sequenceDiagram
 | `langchain/docs/` | Two sample documents (a proxy/certificate SOP and an AI usage policy) |
 | `docs/flowise-rag-flow.md` | Step-by-step Flowise chatflow for the same RAG pipeline |
 | `claude-code/` | Claude Code on Vertex AI: wizard, env vars, settings file, common errors |
+| `cloudrun/` | The same apps hosted on Cloud Run: Cloud SQL (pgvector), MongoDB Atlas, Secret Manager, Cloud Storage volumes, Artifact Registry, IAP |
 
 ## Setup
 
@@ -160,9 +161,12 @@ claude   # then /status should show "Google Vertex AI"
 - **Corporate proxies.** Behind Zscaler or another TLS-inspecting proxy, mount the corporate root CA and set `NODE_EXTRA_CA_CERTS` (commented lines in `docker-compose.yml`).
 - **Cheaper models by default.** Gemini Flash is the default in the script and for LibreChat titles. Use Claude or Pro models when the task needs them.
 
+## Hosting it on Cloud Run
+
+`cloudrun/` deploys LibreChat and Flowise as Cloud Run services that scale to zero, with Cloud SQL (pgvector), MongoDB Atlas, Secret Manager, Cloud Storage volumes and IAP or IAM-only access. Flowise runs with no key at all, on its Cloud Run identity. See `cloudrun/README.md`.
+
 ## Next steps
 
-- Deploy LibreChat to **Cloud Run** with MongoDB Atlas, Secret Manager and IAP in front.
-- Replace the key file with **workload identity**.
+- Replace LibreChat's key file with the Cloud Run service identity once LibreChat supports ADC for Vertex AI.
 - Add a Grafana dashboard over the token-usage log lines.
 - Add the RAG pipeline to CI with an evaluation step (fixed questions, expected sources).

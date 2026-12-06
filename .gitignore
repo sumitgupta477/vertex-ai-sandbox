@@ -10,6 +10,11 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/terraform.tfvars
 terraform/.terraform.lock.hcl
+cloudrun/.terraform/
+cloudrun/*.tfstate
+cloudrun/*.tfstate.*
+cloudrun/terraform.tfvars
+cloudrun/.terraform.lock.hcl
 
 # Python
 __pycache__/
